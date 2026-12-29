@@ -11,7 +11,7 @@ jobs:
         env:
           DOTNET_ROLL_FORWARD: Major
         run: |
-          echo n | dotnet run --project CppGen/CppGen.csproj || true
+          W=$(cygpath -w "$GITHUB_WORKSPACE"); echo n | dotnet run --no-launch-profile --project CppGen/CppGen.csproj -- "$W\\GmProject" "$W\\CppProject\\Generated" "$W\\CppProject\\Asset\\Sprites" "$W\\CppProject\\Asset\\Shaders" "$W\\CppGen\\gml.json" || true
           test -f ../CppProject/Generated/Scripts.hpp
       - uses: actions/upload-artifact@v4
         with:
