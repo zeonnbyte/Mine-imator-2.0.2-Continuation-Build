@@ -44,6 +44,7 @@ jobs:
       - name: Build
         run: |
           sed -i 's|"~/Dev"|"$ENV{HOME}/Dev"|' CppProject/CMakeLists.txt
+          sed -i "s/-lva-x11 /-lva-x11 -lX11 /" CppProject/CMakeLists.txt
           G=CppProject/Generated/Scripts62.cpp
           sed -i 's/? 0\.0 : particle_get_animation_percent/? VarType(0.0) : particle_get_animation_percent/' $G
           sed -i 's/? (barw \* \.5) + barx : gmlGlobal::mouse_x;/? VarType((barw * .5) + barx) : VarType(gmlGlobal::mouse_x);/' $G
