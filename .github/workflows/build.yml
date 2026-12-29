@@ -44,5 +44,8 @@ jobs:
       - name: Build
         run: |
           sed -i 's|"~/Dev"|"$ENV{HOME}/Dev"|' CppProject/CMakeLists.txt
+          G=CppProject/Generated/Scripts62.cpp
+          sed -i 's/? 0\.0 : particle_get_animation_percent/? VarType(0.0) : particle_get_animation_percent/' $G
+          sed -i 's/? (barw \* \.5) + barx : gmlGlobal::mouse_x;/? VarType((barw * .5) + barx) : VarType(gmlGlobal::mouse_x);/' $G
           cmake -S CppProject -B out
-          cmake --build out -j4
+          cmake --build out -j4 -- -k
