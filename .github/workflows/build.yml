@@ -1,0 +1,24 @@
+name: build-linux
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paket
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-12 libomp-12-dev qtbase5-dev mesa-common-dev libgl1-mesa-dev libbz2-dev liblzma-dev libvdpau-dev libva-dev libsndio-dev libx264-dev libgnutls28-dev nettle-dev libzip-dev libopenal-dev libfreetype-dev
+      - name: Header
+        run: |
+          mkdir -p ~/Dev/Libzip/libzip-1.9.2/lib ~/Dev/FreeType/freetype-2.9.1 ~/Dev/OpenAL/openal-soft-1.22.0/include ~/Dev/FFmpeg
+          cp /usr/include/zip.h ~/Dev/Libzip/libzip-1.9.2/lib/
+          ln -s /usr/include/freetype2 ~/Dev/FreeType/freetype-2.9.1/include
+          cp -r /usr/include/AL ~/Dev/OpenAL/openal-soft-1.22.0/include/
+          curl -sSfL https://ffmpeg.org/releases/ffmpeg-5.0.tar.xz | tar xJ -C ~/Dev/FFmpeg
+          cp CppProject/External/avconfig.h ~/Dev/FFmpeg/ffmpeg-5.0/libavutil/
+      - name: Build
+        run: |
+          sed -i 's|"~/Dev"|"$ENV{HOME}/Dev"|' CppProject/CMakeLists.txt
+          cmake -S CppProject -B out
+          cmake --build out -j4
