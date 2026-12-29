@@ -1,10 +1,34 @@
 name: build-linux
 on: workflow_dispatch
 jobs:
+  gen:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: CppGen
+        shell: bash
+        working-directory: CppGen
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          echo n | dotnet run --project CppGen/CppGen.csproj || true
+          test -f ../CppProject/Generated/Scripts.hpp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: |
+            CppProject/Generated
+            CppProject/Asset/Sprites
+            CppProject/Asset/Shaders
   build:
+    needs: gen
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: generated
+          path: CppProject
       - name: Paket
         run: |
           sudo apt-get update
